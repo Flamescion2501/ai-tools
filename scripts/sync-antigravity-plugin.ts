@@ -1,4 +1,4 @@
-import { execFileSync } from 'node:child_process';
+import { execFileSync as exec_file_sync } from 'node:child_process';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 
@@ -12,33 +12,33 @@ const TOOLS_DIR = path.join(ROOT_DIR, 'tools');
 const LOGO_SOURCE = path.join(ROOT_DIR, 'apps', 'mcp-remote', 'static', 'logo.svg');
 const MANIFEST_PATH = path.join(ROOT_DIR, '.antigravity-plugin', 'plugin.json');
 
-async function syncLogo(): Promise<void> {
-	const assetsDir = path.join(ROOT_DIR, 'assets');
-	await fs.mkdir(assetsDir, { recursive: true });
-	await fs.copyFile(LOGO_SOURCE, path.join(assetsDir, 'logo.svg'));
+async function sync_logo(): Promise<void> {
+	const assets_dir = path.join(ROOT_DIR, 'assets');
+	await fs.mkdir(assets_dir, { recursive: true });
+	await fs.copyFile(LOGO_SOURCE, path.join(assets_dir, 'logo.svg'));
 	console.log('Synced assets/logo.svg');
 }
 
-async function syncSkills(): Promise<void> {
-	const destRoot = path.join(ROOT_DIR, 'skills');
-	const sourceSkill = path.join(TOOLS_DIR, 'skills', 'svelte-core-bestpractices');
-	const destSkill = path.join(destRoot, 'svelte-core-bestpractices');
+async function sync_skills(): Promise<void> {
+	const dest_root = path.join(ROOT_DIR, 'skills');
+	const source_skill = path.join(TOOLS_DIR, 'skills', 'svelte-core-bestpractices');
+	const dest_skill = path.join(dest_root, 'svelte-core-bestpractices');
 
-	await fs.rm(destRoot, { recursive: true, force: true });
-	await fs.mkdir(destRoot, { recursive: true });
-	await fs.cp(sourceSkill, destSkill, { recursive: true });
+	await fs.rm(dest_root, { recursive: true, force: true });
+	await fs.mkdir(dest_root, { recursive: true });
+	await fs.cp(source_skill, dest_skill, { recursive: true });
 	console.log('Synced skills/svelte-core-bestpractices');
 }
 
-async function syncRules(): Promise<void> {
-	const destRoot = path.join(ROOT_DIR, 'rules');
-	const sourceAgentsMd = path.join(TOOLS_DIR, 'instructions', 'AGENTS.md');
-	const raw = await fs.readFile(sourceAgentsMd, 'utf-8');
+async function sync_rules(): Promise<void> {
+	const dest_root = path.join(ROOT_DIR, 'rules');
+	const source_agents_md = path.join(TOOLS_DIR, 'instructions', 'AGENTS.md');
+	const raw = await fs.readFile(source_agents_md, 'utf-8');
 
-	await fs.rm(destRoot, { recursive: true, force: true });
-	await fs.mkdir(destRoot, { recursive: true });
+	await fs.rm(dest_root, { recursive: true, force: true });
+	await fs.mkdir(dest_root, { recursive: true });
 
-	const ruleContent = `---
+	const rule_content = `---
 trigger: model_decision
 description: Instructions for using the Svelte MCP server tools (list-sections, get-documentation, svelte-autofixer, playground-link) when working on Svelte 5 or SvelteKit code, configuration, or questions.
 ---
@@ -46,20 +46,20 @@ description: Instructions for using the Svelte MCP server tools (list-sections, 
 ${raw.trim()}
 `;
 
-	await fs.writeFile(path.join(destRoot, 'svelte-mcp-tools.md'), ruleContent);
+	await fs.writeFile(path.join(dest_root, 'svelte-mcp-tools.md'), rule_content);
 	console.log('Synced rules/svelte-mcp-tools.md');
 }
 
-function transformAgent(content: string): string {
+function transform_agent(content: string): string {
 	const match = content.match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n([\s\S]*)$/);
 	if (!match) {
 		throw new Error('Expected YAML frontmatter in tools/agents/svelte-file-editor.md');
 	}
 
-	const rawFrontmatter = match[1];
-	const rawBody = match[2];
+	const raw_frontmatter = match[1];
+	const raw_body = match[2];
 
-	const updatedFrontmatterLines = rawFrontmatter.split(/\r?\n/).map((line) => {
+	const updated_frontmatter_lines = raw_frontmatter.split(/\r?\n/).map((line) => {
 		if (!line.startsWith('description:')) {
 			return line;
 		}
@@ -71,14 +71,14 @@ function transformAgent(content: string): string {
 		return cleaned;
 	});
 
-	updatedFrontmatterLines.push(
+	updated_frontmatter_lines.push(
 		'mainAgent: false',
 		'subagent: true',
 		'model: inherit',
 		'inheritMcp: true',
 	);
 
-	const cleanedBody = rawBody
+	const cleaned_body = raw_body
 		.replace(
 			/^If the MCP tools are not available you can use the `svelte-code-writer` skill to learn how to use the `@sveltejs\/mcp` cli to access the same tools\.\s*$/gm,
 			'',
@@ -90,35 +90,35 @@ function transformAgent(content: string): string {
 		.replace(/\n{3,}/g, '\n\n')
 		.trim();
 
-	return `---\n${updatedFrontmatterLines.join('\n')}\n---\n\n${cleanedBody}\n`;
+	return `---\n${updated_frontmatter_lines.join('\n')}\n---\n\n${cleaned_body}\n`;
 }
 
-async function syncAgents(): Promise<void> {
-	const destRoot = path.join(ROOT_DIR, 'agents');
-	const sourceAgent = path.join(TOOLS_DIR, 'agents', 'svelte-file-editor.md');
-	const raw = await fs.readFile(sourceAgent, 'utf-8');
+async function sync_agents(): Promise<void> {
+	const dest_root = path.join(ROOT_DIR, 'agents');
+	const source_agent = path.join(TOOLS_DIR, 'agents', 'svelte-file-editor.md');
+	const raw = await fs.readFile(source_agent, 'utf-8');
 
-	await fs.rm(destRoot, { recursive: true, force: true });
-	await fs.mkdir(destRoot, { recursive: true });
-	await fs.writeFile(path.join(destRoot, 'svelte-file-editor.md'), transformAgent(raw));
+	await fs.rm(dest_root, { recursive: true, force: true });
+	await fs.mkdir(dest_root, { recursive: true });
+	await fs.writeFile(path.join(dest_root, 'svelte-file-editor.md'), transform_agent(raw));
 	console.log('Synced agents/svelte-file-editor.md');
 }
 
-function bumpPatch(version: string): string {
+function bump_patch(version: string): string {
 	const parts = version.split('.');
 	if (parts.length !== 3) {
 		throw new Error(`Invalid semver version: ${version}`);
 	}
 	const [major, minor, patch] = parts;
-	const nextPatch = Number(patch) + 1;
-	if (!Number.isInteger(nextPatch)) {
+	const next_patch = Number(patch) + 1;
+	if (!Number.isInteger(next_patch)) {
 		throw new Error(`Invalid patch number in version: ${version}`);
 	}
-	return `${major}.${minor}.${nextPatch}`;
+	return `${major}.${minor}.${next_patch}`;
 }
 
-async function maybeBumpVersion(): Promise<void> {
-	const status = execFileSync(
+async function maybe_bump_version(): Promise<void> {
+	const status = exec_file_sync(
 		'git',
 		[
 			'status',
@@ -139,22 +139,22 @@ async function maybeBumpVersion(): Promise<void> {
 		return;
 	}
 
-	const rawManifest = await fs.readFile(MANIFEST_PATH, 'utf-8');
-	const manifest = JSON.parse(rawManifest) as PluginManifest;
-	const oldVersion = manifest.version;
-	manifest.version = bumpPatch(oldVersion);
+	const raw_manifest = await fs.readFile(MANIFEST_PATH, 'utf-8');
+	const manifest = JSON.parse(raw_manifest) as PluginManifest;
+	const old_version = manifest.version;
+	manifest.version = bump_patch(old_version);
 
-	await fs.writeFile(MANIFEST_PATH, `${JSON.stringify(manifest, null, 2)}\n`);
-	console.log(`Bumped plugin version: ${oldVersion} -> ${manifest.version}`);
+	await fs.writeFile(MANIFEST_PATH, `${JSON.stringify(manifest, null, '\t')}\n`);
+	console.log(`Bumped plugin version: ${old_version} -> ${manifest.version}`);
 }
 
-await syncLogo();
-await syncSkills();
-await syncRules();
-await syncAgents();
+await sync_logo();
+await sync_skills();
+await sync_rules();
+await sync_agents();
 
 if (process.argv.includes('--bump')) {
-	await maybeBumpVersion();
+	await maybe_bump_version();
 }
 
 console.log('Antigravity plugin sync complete');

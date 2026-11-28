@@ -1,21 +1,21 @@
 {
-  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
-  "name": "svelte",
-  "displayName": "Svelte",
-  "version": "1.0.0",
-  "description": "Svelte 5 and SvelteKit development plugin bundling the official remote Svelte MCP server, core best practices skill, MCP guidance rule, and svelte-file-editor subagent.",
-  "logo": "assets/logo.svg",
-  "suggestedPrompts": [
-    "Audit this Svelte component for Svelte 5 rune and reactivity best practices",
-    "Look up the latest SvelteKit docs for form actions and load functions",
-    "Refactor this Svelte 4 component to idiomatic Svelte 5 runes and snippets"
-  ],
-  "author": {
-    "name": "Svelte",
-    "url": "https://svelte.dev"
-  },
-  "homepage": "https://svelte.dev/docs/ai/overview",
-  "repository": "https://github.com/Flamescion2501/ai-tools",
-  "license": "MIT",
-  "keywords": ["svelte", "svelte5", "sveltekit", "mcp", "autofixer"]
+	"$schema": "https://antigravity.google/schemas/v1/plugin.json",
+	"name": "svelte",
+	"displayName": "Svelte",
+	"version": "1.0.0",
+	"description": "Svelte 5 and SvelteKit development plugin bundling the official remote Svelte MCP server, core best practices skill, MCP guidance rule, and svelte-file-editor subagent.",
+	"logo": "assets/logo.svg",
+	"suggestedPrompts": [
+		"Audit this Svelte component for Svelte 5 rune and reactivity best practices",
+		"Look up the latest SvelteKit docs for form actions and load functions",
+		"Refactor this Svelte 4 component to idiomatic Svelte 5 runes and snippets"
+	],
+	"author": {
+		"name": "Svelte",
+		"url": "https://svelte.dev"
+	},
+	"homepage": "https://svelte.dev/docs/ai/overview",
+	"repository": "https://github.com/Flamescion2501/ai-tools",
+	"license": "MIT",
+	"keywords": ["svelte", "svelte5", "sveltekit", "mcp", "autofixer"]
 }
