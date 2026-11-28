@@ -1,0 +1,45 @@
+name: Sync Antigravity Plugin Fork
+
+on:
+  schedule:
+    - cron: '0 4 * * 1'
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    if: github.repository != 'sveltejs/ai-tools'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout fork
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Merge upstream main
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git remote add upstream https://github.com/sveltejs/ai-tools.git 2>/dev/null || true
+          git fetch upstream main
+          git merge --no-edit upstream/main
+
+      - name: Sync Antigravity plugin
+        run: node scripts/sync-antigravity-plugin.ts --bump
+
+      - name: Commit and push updates
+        run: |
+          if [ -n "$(git status --porcelain)" ]; then
+            git add .antigravity-plugin/plugin.json assets/ skills/ rules/ agents/
+            git commit -m "chore: sync Antigravity plugin from upstream"
+          fi
+          if [ "$(git rev-parse HEAD)" != "$(git rev-parse origin/main)" ]; then
+            git push origin HEAD:main
+          fi
